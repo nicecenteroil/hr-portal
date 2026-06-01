@@ -998,6 +998,17 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('emp-name').innerText = user.name;
         document.getElementById('emp-role-dept').innerText = `${user.role || 'พนักงาน'} • Nicecenter Oil`;
 
+        // Settings Modal profile preview elements
+        const settingsEmpAvatar = document.getElementById('settings-emp-avatar');
+        const settingsEmpName = document.getElementById('settings-emp-name');
+        const settingsEmpRole = document.getElementById('settings-emp-role');
+        if (settingsEmpAvatar) {
+            settingsEmpAvatar.innerText = user.initial || user.name.charAt(0);
+            settingsEmpAvatar.style.backgroundColor = user.color || '#3b82f6';
+        }
+        if (settingsEmpName) settingsEmpName.innerText = user.name;
+        if (settingsEmpRole) settingsEmpRole.innerText = user.role || 'พนักงาน';
+
         // Toggle Admin section visibility
         const adminSection = document.getElementById('admin-approval-section');
         if (adminSection) {
@@ -1460,6 +1471,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (result.success) {
                 showToast('เปลี่ยน PIN สำเร็จ!', 'รหัสผ่าน PIN ของคุณได้รับการอัปเดตบนระบบคลาวด์เรียบร้อยแล้ว', 'success');
                 resetChangePinForm();
+                const modal = document.getElementById('settings-modal');
+                if (modal) {
+                    modal.classList.add('hidden');
+                }
             } else {
                 showError(result.error || 'เกิดข้อผิดพลาดในการบันทึกรหัสใหม่');
                 showToast('เปลี่ยน PIN ไม่สำเร็จ', result.error || 'เกิดข้อผิดพลาดในการบันทึกรหัสใหม่', 'error');
@@ -1498,6 +1513,33 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-back-to-home').addEventListener('click', () => {
         switchView('calendar');
     });
+
+    // Personal Settings Modal Event Listeners
+    const settingsModal = document.getElementById('settings-modal');
+    
+    document.getElementById('btn-open-settings').addEventListener('click', () => {
+        if (settingsModal) {
+            settingsModal.classList.remove('hidden');
+            resetChangePinForm();
+        }
+    });
+
+    document.getElementById('btn-close-settings').addEventListener('click', () => {
+        if (settingsModal) {
+            settingsModal.classList.add('hidden');
+            resetChangePinForm();
+        }
+    });
+
+    // Close settings modal if clicking outside the modal content
+    if (settingsModal) {
+        settingsModal.addEventListener('click', (e) => {
+            if (e.target === settingsModal) {
+                settingsModal.classList.add('hidden');
+                resetChangePinForm();
+            }
+        });
+    }
 
     // App Navigation Bar Click Events
     document.getElementById('nav-btn-calendar').addEventListener('click', () => {

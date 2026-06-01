@@ -256,9 +256,14 @@
                         </div>
                     </div>
                     
-                    <button class="btn btn-outline animate-hover" id="btn-back-to-home">
-                        <i class="fa-solid fa-calendar-days"></i> ดูปฏิทินรวมสัปดาห์นี้
-                    </button>
+                    <div class="welcome-actions">
+                        <button class="btn btn-outline animate-hover" id="btn-open-settings" style="margin-right: 8px;">
+                            <i class="fa-solid fa-user-gear"></i> ตั้งค่าส่วนตัว
+                        </button>
+                        <button class="btn btn-outline animate-hover" id="btn-back-to-home">
+                            <i class="fa-solid fa-calendar-days"></i> ดูปฏิทินรวมสัปดาห์นี้
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Admin Leave Cancellation Approval Section (Visible to Nasawan/Managers only) -->
@@ -515,55 +520,6 @@
                                 </button>
                             </form>
                         </div>
-
-                        <!-- Change PIN Form Container -->
-                        <div class="leave-form-container glass-effect" style="margin-top: 24px;">
-                            <div class="form-header">
-                                <h3><i class="fa-solid fa-key header-icon text-amber"></i> เปลี่ยนรหัสผ่าน PIN ของฉัน</h3>
-                                <p>เปลี่ยนรหัสผ่าน 4 หลักสำหรับเข้าสู่ระบบพนักงาน</p>
-                            </div>
-                            
-                            <form id="change-pin-form" novalidate>
-                                <!-- Current PIN -->
-                                <div class="form-group">
-                                    <label class="input-label">รหัส PIN ปัจจุบันของคุณ <span class="required">*</span></label>
-                                    <div class="input-with-icon">
-                                        <i class="fa-solid fa-lock input-icon"></i>
-                                        <input type="password" id="input-change-pin-current" placeholder="กรอกรหัส PIN ปัจจุบัน 4 หลัก" maxlength="4" pattern="[0-9]*" inputmode="numeric" required style="letter-spacing: 0.3em; font-weight: bold;">
-                                    </div>
-                                </div>
-
-                                <!-- New PIN -->
-                                <div class="form-row">
-                                    <div class="form-group col-6">
-                                        <label class="input-label">รหัส PIN ใหม่ <span class="required">*</span></label>
-                                        <div class="input-with-icon">
-                                            <i class="fa-solid fa-lock-open input-icon"></i>
-                                            <input type="password" id="input-change-pin-new" placeholder="รหัสใหม่ 4 หลัก" maxlength="4" pattern="[0-9]*" inputmode="numeric" required style="letter-spacing: 0.3em; font-weight: bold;">
-                                        </div>
-                                    </div>
-                                    
-                                    <div class="form-group col-6">
-                                        <label class="input-label">ยืนยันรหัส PIN ใหม่ <span class="required">*</span></label>
-                                        <div class="input-with-icon">
-                                            <i class="fa-solid fa-circle-check input-icon"></i>
-                                            <input type="password" id="input-change-pin-confirm" placeholder="ยืนยันรหัสใหม่ 4 หลัก" maxlength="4" pattern="[0-9]*" inputmode="numeric" required style="letter-spacing: 0.3em; font-weight: bold;">
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Form Error Message -->
-                                <div class="form-error-msg hidden" id="change-pin-error-msg">
-                                    <i class="fa-solid fa-triangle-exclamation"></i>
-                                    <span id="change-pin-error-text">ข้อมูลไม่ถูกต้อง</span>
-                                </div>
-
-                                <!-- Submit Button -->
-                                <button type="submit" class="btn btn-secondary btn-block animate-hover" id="btn-submit-change-pin">
-                                    <i class="fa-solid fa-floppy-disk"></i> ยืนยันการเปลี่ยน PIN
-                                </button>
-                            </form>
-                        </div>
                     </div>
                 </div>
             </section>
@@ -575,6 +531,80 @@
             <p>© 2026 Nicecenter Oil Company Limited. สงวนลิขสิทธิ์ทั้งหมด</p>
             <p class="footer-credit">Designed with <i class="fa-solid fa-heart animate-heart"></i> for premium operational efficiency.</p>
         </footer>
+    </div>
+
+    <!-- Personal Settings Modal -->
+    <div id="settings-modal" class="modal-overlay hidden">
+        <div class="modal-content glass-effect animate-scale-up">
+            <button id="btn-close-settings" class="modal-close-btn" title="ปิด">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="modal-header" style="margin-bottom: 20px;">
+                <h3 style="font-size: 20px; font-weight: 600; display: flex; align-items: center; gap: 10px; color: var(--text-highlight, #f8fafc);">
+                    <i class="fa-solid fa-user-gear text-amber" style="color: var(--amber, #f59e0b);"></i> การตั้งค่าส่วนตัว
+                </h3>
+                <p style="font-size: 13px; color: var(--text-muted, #94a3b8); margin-top: 4px;">จัดการข้อมูลและความปลอดภัยสำหรับบัญชีของคุณ</p>
+            </div>
+            
+            <div class="settings-profile-preview">
+                <span class="user-avatar-large" id="settings-emp-avatar" style="width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; color: white;">O</span>
+                <div class="settings-emp-meta">
+                    <h4 id="settings-emp-name" style="margin: 0; font-size: 16px; font-weight: 600; color: var(--text-highlight, #f8fafc);">คุณออย</h4>
+                    <p id="settings-emp-role" style="margin: 4px 0 0 0; font-size: 13px; color: var(--text-muted, #94a3b8);">Assistant Manager</p>
+                </div>
+            </div>
+
+            <div class="settings-body" style="margin-top: 24px;">
+                <!-- Change PIN Option -->
+                <div class="settings-section">
+                    <div class="settings-section-title" style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 500; margin-bottom: 16px; color: var(--text-highlight, #f8fafc);">
+                        <i class="fa-solid fa-key" style="color: var(--amber, #f59e0b);"></i>
+                        <span>เปลี่ยนรหัส PIN เข้าใช้งาน</span>
+                    </div>
+                    
+                    <form id="change-pin-form" novalidate>
+                        <!-- Current PIN -->
+                        <div class="form-group" style="margin-bottom: 16px;">
+                            <label class="input-label" style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; color: var(--text-muted, #94a3b8);">รหัส PIN ปัจจุบันของคุณ <span class="required" style="color: var(--rose, #f43f5e);">*</span></label>
+                            <div class="input-with-icon">
+                                <i class="fa-solid fa-lock input-icon"></i>
+                                <input type="password" id="input-change-pin-current" placeholder="กรอกรหัส PIN ปัจจุบัน 4 หลัก" maxlength="4" pattern="[0-9]*" inputmode="numeric" required style="letter-spacing: 0.3em; font-weight: bold;">
+                            </div>
+                        </div>
+
+                        <!-- New PIN -->
+                        <div class="form-row" style="display: flex; gap: 16px; margin-bottom: 16px;">
+                            <div class="form-group col-6" style="flex: 1;">
+                                <label class="input-label" style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; color: var(--text-muted, #94a3b8);">รหัส PIN ใหม่ <span class="required" style="color: var(--rose, #f43f5e);">*</span></label>
+                                <div class="input-with-icon">
+                                    <i class="fa-solid fa-lock-open input-icon"></i>
+                                    <input type="password" id="input-change-pin-new" placeholder="รหัสใหม่ 4 หลัก" maxlength="4" pattern="[0-9]*" inputmode="numeric" required style="letter-spacing: 0.3em; font-weight: bold;">
+                                </div>
+                            </div>
+                            
+                            <div class="form-group col-6" style="flex: 1;">
+                                <label class="input-label" style="display: block; font-size: 13px; font-weight: 500; margin-bottom: 8px; color: var(--text-muted, #94a3b8);">ยืนยันรหัส PIN ใหม่ <span class="required" style="color: var(--rose, #f43f5e);">*</span></label>
+                                <div class="input-with-icon">
+                                    <i class="fa-solid fa-circle-check input-icon"></i>
+                                    <input type="password" id="input-change-pin-confirm" placeholder="ยืนยันรหัสใหม่ 4 หลัก" maxlength="4" pattern="[0-9]*" inputmode="numeric" required style="letter-spacing: 0.3em; font-weight: bold;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Error Message -->
+                        <div class="form-error-msg hidden" id="change-pin-error-msg" style="margin-top: 12px; margin-bottom: 12px;">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span id="change-pin-error-text">ข้อมูลไม่ถูกต้อง</span>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-secondary btn-block animate-hover" id="btn-submit-change-pin" style="margin-top: 8px;">
+                            <i class="fa-solid fa-floppy-disk"></i> ยืนยันการเปลี่ยน PIN
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Notification Toast Element -->
