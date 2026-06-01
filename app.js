@@ -651,6 +651,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     } else if (activeLeave.type === 'annual') {
                         badgeClass = 'badge-annual';
                         leaveTypeName = 'ลาพักร้อน';
+                    } else if (activeLeave.type === 'unpaid') {
+                        badgeClass = 'badge-unpaid';
+                        leaveTypeName = 'ลาไม่รับค่าจ้าง';
                     }
 
                     if (activeLeave.status === 'pending_cancel') {
@@ -865,6 +868,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (l.type === 'sick') { badgeClass = 'badge-sick'; typeName = 'ลาป่วย'; }
             else if (l.type === 'personal') { badgeClass = 'badge-personal'; typeName = 'ลากิจ'; }
             else if (l.type === 'annual') { badgeClass = 'badge-annual'; typeName = 'ลาพักร้อน'; }
+            else if (l.type === 'unpaid') { badgeClass = 'badge-unpaid'; typeName = 'ลาไม่รับค่าจ้าง'; }
             
             const halfText = l.halfDay === 'morning' ? '<span class="text-amber" style="display:block; font-size:10px;">(ครึ่งวันเช้า)</span>' : (l.halfDay === 'afternoon' ? '<span class="text-indigo" style="display:block; font-size:10px;">(ครึ่งวันบ่าย)</span>' : '');
             
@@ -1031,11 +1035,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 badgeClass = 'badge-personal';
             } else if (l.type === 'annual') {
                 badgeClass = 'badge-annual';
+            } else if (l.type === 'unpaid') {
+                badgeClass = 'badge-unpaid';
             }
             
             if (l.type === 'sick') { typeName = 'ลาป่วย'; }
             else if (l.type === 'personal') { typeName = 'ลากิจ'; }
             else if (l.type === 'annual') { typeName = 'ลาพักร้อน'; }
+            else if (l.type === 'unpaid') { typeName = 'ลาไม่รับค่าจ้าง'; }
 
             const halfText = l.halfDay === 'morning' ? '<span class="text-amber" style="display:block; font-size:10px;">(ครึ่งวันเช้า)</span>' : (l.halfDay === 'afternoon' ? '<span class="text-indigo" style="display:block; font-size:10px;">(ครึ่งวันบ่าย)</span>' : '');
 
@@ -1156,12 +1163,17 @@ document.addEventListener('DOMContentLoaded', () => {
             summaryPanel.style.borderColor = 'rgba(16, 185, 129, 0.3)';
             summaryPanel.style.background = 'rgba(16, 185, 129, 0.05)';
             
-            const quotas = getLeaveQuotaStatus(state.currentUser.id);
-            const currentRem = quotas[leaveType].rem;
-            const finalRem = currentRem - days;
-            
-            balanceAfter.innerText = `สิทธิ์หลังลา: ${finalRem} วัน`;
-            balanceAfter.style.color = 'var(--text-secondary)';
+            if (leaveType === 'unpaid') {
+                balanceAfter.innerText = `ลาไม่รับค่าจ้าง (ไม่มีโควตาจำกัด)`;
+                balanceAfter.style.color = 'var(--unpaid)';
+            } else {
+                const quotas = getLeaveQuotaStatus(state.currentUser.id);
+                const currentRem = quotas[leaveType].rem;
+                const finalRem = currentRem - days;
+                
+                balanceAfter.innerText = `สิทธิ์หลังลา: ${finalRem} วัน`;
+                balanceAfter.style.color = 'var(--text-secondary)';
+            }
         } else {
             formErrorText.innerText = validationResult.message;
             formError.classList.remove('hidden');
@@ -1191,10 +1203,12 @@ document.addEventListener('DOMContentLoaded', () => {
             return { valid: false, message: 'ช่วงวันที่เลือกตรงกับวันหยุดเสาร์-อาทิตย์ทั้งหมด' };
         }
 
-        const quotas = getLeaveQuotaStatus(state.currentUser.id);
-        const remaining = quotas[type].rem;
-        if (requestedDays > remaining) {
-            return { valid: false, message: `สิทธิ์วันลาคงเหลือของคุณไม่เพียงพอ (เหลืออยู่ ${remaining} วัน, ขอลา ${requestedDays} วัน)` };
+        if (type !== 'unpaid') {
+            const quotas = getLeaveQuotaStatus(state.currentUser.id);
+            const remaining = quotas[type].rem;
+            if (requestedDays > remaining) {
+                return { valid: false, message: `สิทธิ์วันลาคงเหลือของคุณไม่เพียงพอ (เหลืออยู่ ${remaining} วัน, ขอลา ${requestedDays} วัน)` };
+            }
         }
 
         let overlapFound = false;

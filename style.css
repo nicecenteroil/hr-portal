@@ -34,6 +34,10 @@
     --annual-gradient: linear-gradient(135deg, #34d399 0%, #059669 100%);
     --annual-glow: rgba(16, 185, 129, 0.15);
 
+    --unpaid: #0ea5e9; /* Sky Blue */
+    --unpaid-gradient: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+    --unpaid-glow: rgba(14, 165, 233, 0.15);
+
     --success: #10b981;
     --danger: #ef4444;
 
@@ -71,6 +75,7 @@ body.light-theme {
     --sick-glow: rgba(225, 29, 72, 0.1);
     --personal-glow: rgba(124, 58, 237, 0.1);
     --annual-glow: rgba(5, 150, 105, 0.1);
+    --unpaid-glow: rgba(14, 165, 233, 0.1);
 
     --col-hover: rgba(0, 0, 0, 0.015);
     --row-hover: rgba(0, 0, 0, 0.02);
@@ -742,6 +747,11 @@ body.light-theme #theme-toggle .icon-dark { display: none; }
     box-shadow: 0 4px 10px var(--annual-glow);
 }
 
+.badge-unpaid {
+    background: var(--unpaid-gradient);
+    box-shadow: 0 4px 10px var(--unpaid-glow);
+}
+
 /* Half Day Diagonal Visual Indicator */
 .badge-half {
     border: 1.5px dashed rgba(255, 255, 255, 0.4);
@@ -1195,6 +1205,7 @@ body.light-theme .calendar-sunday-block {
 .border-sick { border-color: rgba(244, 63, 94, 0.2); }
 .border-personal { border-color: rgba(139, 92, 246, 0.2); }
 .border-annual { border-color: rgba(16, 185, 129, 0.2); }
+.border-unpaid { border-color: rgba(14, 165, 233, 0.2); }
 
 .quota-card-header {
     display: flex;
@@ -1224,6 +1235,7 @@ body.light-theme .calendar-sunday-block {
 .text-sick { color: var(--sick); }
 .text-personal { color: var(--personal); }
 .text-annual { color: var(--annual); }
+.text-unpaid { color: var(--unpaid); }
 
 /* SVG progress ring circular */
 .quota-progress-container {
@@ -1461,6 +1473,13 @@ body.light-theme .calendar-sunday-block {
     background: rgba(16, 185, 129, 0.08);
     color: var(--annual);
     box-shadow: 0 0 10px rgba(16, 185, 129, 0.15);
+}
+
+.type-btn-label input[type="radio"]:checked + .color-unpaid {
+    border-color: var(--unpaid);
+    background: rgba(14, 165, 233, 0.08);
+    color: var(--unpaid);
+    box-shadow: 0 0 10px rgba(14, 165, 233, 0.15);
 }
 
 /* Beautiful Inputs with Icon Decorators */
