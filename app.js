@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     })
                 });
                 if (response.ok) {
-                    state.leaves = state.leaves.map(l => l.id === leaveId ? { ...l, status: newStatus } : l);
+                    state.leaves = state.leaves.map(l => String(l.id) === String(leaveId) ? { ...l, status: newStatus } : l);
                     return true;
                 }
             } catch (err) {
@@ -212,7 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Local Storage mode
-        state.leaves = state.leaves.map(l => l.id === leaveId ? { ...l, status: newStatus } : l);
+        state.leaves = state.leaves.map(l => String(l.id) === String(leaveId) ? { ...l, status: newStatus } : l);
         localStorage.setItem('nice_leaves', JSON.stringify(state.leaves));
         return true;
     }
@@ -1290,15 +1290,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const isHalfDay = chkHalfDay.checked;
         const startDateStr = inputStartDate.value;
         const endDateStr = isHalfDay ? startDateStr : inputEndDate.value;
-        const reasonStr = document.getElementById('input-reason').value.trim();
+        const reasonStr = document.getElementById('input-reason').value.trim() || '-';
 
         const days = calculateWorkingDays(startDateStr, endDateStr, isHalfDay);
         const validation = validateLeaveRequest(leaveType, startDateStr, endDateStr, isHalfDay, days);
-
-        if (!reasonStr) {
-            showToast('กรอกข้อมูลไม่ครบ', 'กรุณาระบุเหตุผลการลาหยุดงานให้ชัดเจน', 'error');
-            return;
-        }
 
         if (!validation.valid) {
             showToast('บันทึกไม่สำเร็จ', validation.message, 'error');
