@@ -159,7 +159,19 @@ document.addEventListener('DOMContentLoaded', () => {
         ];
 
         // Apply fallback standard employees registry
-        state.employees = [...STATIC_EMPLOYEES];
+        const storedEmployees = localStorage.getItem('nice_employees');
+        if (storedEmployees) {
+            try {
+                state.employees = JSON.parse(storedEmployees);
+            } catch (e) {
+                console.error("Error parsing stored employees, resetting to static list", e);
+                state.employees = [...STATIC_EMPLOYEES];
+                localStorage.setItem('nice_employees', JSON.stringify(STATIC_EMPLOYEES));
+            }
+        } else {
+            state.employees = [...STATIC_EMPLOYEES];
+            localStorage.setItem('nice_employees', JSON.stringify(STATIC_EMPLOYEES));
+        }
     }
 
     async function saveNewLeave(leaveObj) {
@@ -215,6 +227,48 @@ document.addEventListener('DOMContentLoaded', () => {
         state.leaves = state.leaves.map(l => String(l.id) === String(leaveId) ? { ...l, status: newStatus } : l);
         localStorage.setItem('nice_leaves', JSON.stringify(state.leaves));
         return true;
+    }
+
+    async function updateEmployeePinOnServer(employeeId, newPin) {
+        if (state.isCloudConnected) {
+            try {
+                const response = await fetch(API_URL, {
+                    method: "POST",
+                    redirect: "follow",
+                    body: JSON.stringify({
+                        action: "updateEmployeePin",
+                        employeeId: employeeId,
+                        pin: newPin
+                    })
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        state.employees = state.employees.map(emp => emp.id === employeeId ? { ...emp, pin: newPin } : emp);
+                        if (state.currentUser && state.currentUser.id === employeeId) {
+                            state.currentUser.pin = newPin;
+                        }
+                        localStorage.setItem('nice_employees', JSON.stringify(state.employees));
+                        return { success: true };
+                    } else {
+                        return { success: false, error: data.error };
+                    }
+                } else {
+                    return { success: false, error: "เซิร์ฟเวอร์ตอบกลับไม่ถูกต้อง" };
+                }
+            } catch (err) {
+                console.error("Error updating PIN on server:", err);
+                return { success: false, error: "เครือข่ายขัดข้อง ไม่สามารถเชื่อมต่อกับ Google Sheets" };
+            }
+        }
+
+        // Offline / Local storage fallback mode
+        state.employees = state.employees.map(emp => emp.id === employeeId ? { ...emp, pin: newPin } : emp);
+        if (state.currentUser && state.currentUser.id === employeeId) {
+            state.currentUser.pin = newPin;
+        }
+        localStorage.setItem('nice_employees', JSON.stringify(state.employees));
+        return { success: true };
     }
 
     function initLocalStorage() {
@@ -960,6 +1014,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 3. Reset form
         resetLeaveRequestForm();
+        resetChangePinForm();
 
         // 4. Render History
         renderLeaveHistory();
@@ -1122,6 +1177,17 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('form-error-msg').classList.add('hidden');
 
         updateLiveLeaveCalculation();
+    }
+
+    function resetChangePinForm() {
+        const form = document.getElementById('change-pin-form');
+        if (form) {
+            form.reset();
+        }
+        const errorMsg = document.getElementById('change-pin-error-msg');
+        if (errorMsg) {
+            errorMsg.classList.add('hidden');
+        }
     }
 
     // ==========================================================================
@@ -1318,6 +1384,92 @@ document.addEventListener('DOMContentLoaded', () => {
         if (success) {
             showToast('บันทึกสำเร็จ!', 'บันทึกวันลาของคุณเรียบร้อยแล้ว ระบบอัปเดตฐานข้อมูลกลางเรียบร้อย', 'success');
             renderEmployeeDashboard();
+        }
+    });
+
+    const changePinForm = document.getElementById('change-pin-form');
+    changePinForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const currentPinInput = document.getElementById('input-change-pin-current');
+        const newPinInput = document.getElementById('input-change-pin-new');
+        const confirmPinInput = document.getElementById('input-change-pin-confirm');
+        const errorMsg = document.getElementById('change-pin-error-msg');
+        const errorText = document.getElementById('change-pin-error-text');
+        
+        // Helper to show error
+        const showError = (msg) => {
+            errorText.innerText = msg;
+            errorMsg.classList.remove('hidden');
+        };
+        
+        // Hide previous errors
+        errorMsg.classList.add('hidden');
+        
+        const currentPin = currentPinInput.value;
+        const newPin = newPinInput.value;
+        const confirmPin = confirmPinInput.value;
+        
+        // 1. Check if empty
+        if (!currentPin || !newPin || !confirmPin) {
+            showError('กรุณากรอกข้อมูลให้ครบถ้วนในทุกช่อง');
+            return;
+        }
+        
+        // 2. Check length (must be 4 digits)
+        if (currentPin.length !== 4 || newPin.length !== 4 || confirmPin.length !== 4) {
+            showError('รหัส PIN จะต้องเป็นตัวเลข 4 หลักเท่านั้น');
+            return;
+        }
+        
+        // 3. Check if digits only
+        const digitRegex = /^\d{4}$/;
+        if (!digitRegex.test(currentPin) || !digitRegex.test(newPin) || !digitRegex.test(confirmPin)) {
+            showError('รหัส PIN จะต้องประกอบด้วยตัวเลข 0-9 เท่านั้น');
+            return;
+        }
+        
+        // 4. Verify current PIN matches the logged in user's PIN
+        if (currentPin !== state.currentUser.pin.toString()) {
+            showError('รหัส PIN ปัจจุบันไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+            return;
+        }
+        
+        // 5. Verify new PIN matches confirm PIN
+        if (newPin !== confirmPin) {
+            showError('การยืนยันรหัส PIN ใหม่ไม่ตรงกัน กรุณากรอกรหัสใหม่ให้ตรงกัน');
+            return;
+        }
+        
+        // 6. Verify new PIN is different from current PIN
+        if (newPin === currentPin) {
+            showError('รหัส PIN ใหม่ต้องไม่ซ้ำกับรหัส PIN ปัจจุบัน');
+            return;
+        }
+        
+        // All validations pass, let's submit to server
+        const submitBtn = document.getElementById('btn-submit-change-pin');
+        const originalBtnHTML = submitBtn.innerHTML;
+        
+        try {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึกรหัส PIN ใหม่...';
+            
+            const result = await updateEmployeePinOnServer(state.currentUser.id, newPin);
+            
+            if (result.success) {
+                showToast('เปลี่ยน PIN สำเร็จ!', 'รหัสผ่าน PIN ของคุณได้รับการอัปเดตบนระบบคลาวด์เรียบร้อยแล้ว', 'success');
+                resetChangePinForm();
+            } else {
+                showError(result.error || 'เกิดข้อผิดพลาดในการบันทึกรหัสใหม่');
+                showToast('เปลี่ยน PIN ไม่สำเร็จ', result.error || 'เกิดข้อผิดพลาดในการบันทึกรหัสใหม่', 'error');
+            }
+        } catch (err) {
+            showError('เกิดข้อผิดพลาดของระบบ กรุณาลองใหม่อีกครั้ง');
+            showToast('เกิดข้อผิดพลาด', 'ไม่สามารถเปลี่ยนรหัส PIN ได้', 'error');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHTML;
         }
     });
 

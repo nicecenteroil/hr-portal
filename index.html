@@ -515,6 +515,55 @@
                                 </button>
                             </form>
                         </div>
+
+                        <!-- Change PIN Form Container -->
+                        <div class="leave-form-container glass-effect" style="margin-top: 24px;">
+                            <div class="form-header">
+                                <h3><i class="fa-solid fa-key header-icon text-amber"></i> เปลี่ยนรหัสผ่าน PIN ของฉัน</h3>
+                                <p>เปลี่ยนรหัสผ่าน 4 หลักสำหรับเข้าสู่ระบบพนักงาน</p>
+                            </div>
+                            
+                            <form id="change-pin-form" novalidate>
+                                <!-- Current PIN -->
+                                <div class="form-group">
+                                    <label class="input-label">รหัส PIN ปัจจุบันของคุณ <span class="required">*</span></label>
+                                    <div class="input-with-icon">
+                                        <i class="fa-solid fa-lock input-icon"></i>
+                                        <input type="password" id="input-change-pin-current" placeholder="กรอกรหัส PIN ปัจจุบัน 4 หลัก" maxlength="4" pattern="[0-9]*" inputmode="numeric" required style="letter-spacing: 0.3em; font-weight: bold;">
+                                    </div>
+                                </div>
+
+                                <!-- New PIN -->
+                                <div class="form-row">
+                                    <div class="form-group col-6">
+                                        <label class="input-label">รหัส PIN ใหม่ <span class="required">*</span></label>
+                                        <div class="input-with-icon">
+                                            <i class="fa-solid fa-lock-open input-icon"></i>
+                                            <input type="password" id="input-change-pin-new" placeholder="รหัสใหม่ 4 หลัก" maxlength="4" pattern="[0-9]*" inputmode="numeric" required style="letter-spacing: 0.3em; font-weight: bold;">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group col-6">
+                                        <label class="input-label">ยืนยันรหัส PIN ใหม่ <span class="required">*</span></label>
+                                        <div class="input-with-icon">
+                                            <i class="fa-solid fa-circle-check input-icon"></i>
+                                            <input type="password" id="input-change-pin-confirm" placeholder="ยืนยันรหัสใหม่ 4 หลัก" maxlength="4" pattern="[0-9]*" inputmode="numeric" required style="letter-spacing: 0.3em; font-weight: bold;">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Form Error Message -->
+                                <div class="form-error-msg hidden" id="change-pin-error-msg">
+                                    <i class="fa-solid fa-triangle-exclamation"></i>
+                                    <span id="change-pin-error-text">ข้อมูลไม่ถูกต้อง</span>
+                                </div>
+
+                                <!-- Submit Button -->
+                                <button type="submit" class="btn btn-secondary btn-block animate-hover" id="btn-submit-change-pin">
+                                    <i class="fa-solid fa-floppy-disk"></i> ยืนยันการเปลี่ยน PIN
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </section>
