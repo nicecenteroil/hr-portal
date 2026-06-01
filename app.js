@@ -1065,7 +1065,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <i class="fa-solid fa-circle-xmark"></i> ยกเลิกแล้ว
                     </span>
                 `;
-            } else if (l.startDate >= todayStr && l.status === 'approved') {
+            } else if (l.status === 'approved') {
                 actionBtnHtml = `
                     <button class="btn btn-danger btn-sm btn-cancel-leave" data-id="${l.id}">
                         <i class="fa-solid fa-ban"></i> ยกเลิกวันลา
