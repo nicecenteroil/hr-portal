@@ -1518,6 +1518,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const settingsModal = document.getElementById('settings-modal');
     
     document.getElementById('btn-open-settings').addEventListener('click', () => {
+        console.log("Nice HR: Clicking settings button, settingsModal found:", !!settingsModal);
         if (settingsModal) {
             settingsModal.classList.remove('hidden');
             resetChangePinForm();
@@ -1525,6 +1526,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.getElementById('btn-close-settings').addEventListener('click', () => {
+        console.log("Nice HR: Closing settings modal");
         if (settingsModal) {
             settingsModal.classList.add('hidden');
             resetChangePinForm();
@@ -1535,6 +1537,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (settingsModal) {
         settingsModal.addEventListener('click', (e) => {
             if (e.target === settingsModal) {
+                console.log("Nice HR: Backdrop clicked, closing modal");
                 settingsModal.classList.add('hidden');
                 resetChangePinForm();
             }
